@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Nebulosa Solar - Formação do Sistema Solar</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020205;
+      font-family: 'Inter', sans-serif;
+      color: #ffffff;
+    }
+
+    #space-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .ui-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3rem;
+      pointer-events: none;
+    }
+
+    /* Animação para ocultar textos */
+    .collapsible-text {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      max-height: 800px;
+      opacity: 1;
+      overflow: hidden;
+    }
+
+    .collapsible-text.collapsed {
+      max-height: 0;
+      opacity: 0;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+    }
+
+    header {
+      pointer-events: auto;
+      max-width: 600px;
+      animation: fadeInDown 1.5s ease-out;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.8rem;
+      background: rgba(0, 229, 255, 0.15);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      border-radius: 20px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: #00e5ff;
+      text-transform: uppercase;
+      backdrop-filter: blur(5px);
+    }
+
+    .toggle-ui-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      color: #a5f3fc;
+      padding: 0.35rem 0.8rem;
+      border-radius: 20px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .toggle-ui-btn:hover {
+      background: rgba(0, 229, 255, 0.25);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 50%, #00e5ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+    }
+
+    .card {
+      pointer-events: auto;
+      background: rgba(10, 10, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      padding: 1.8rem;
+      border-radius: 16px;
+      max-width: 550px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      animation: fadeInUp 1.5s ease-out 0.3s backwards;
+    }
+
+    .card h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.25rem;
+      color: #7dd3fc;
+      margin-bottom: 0.75rem;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 1rem;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.2rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-h { background: #00e5ff; box-shadow: 0 0 8px #00e5ff; }
+    .dot-he { background: #e879f9; box-shadow: 0 0 8px #e879f9; }
+    .dot-c { background: #94a3b8; box-shadow: 0 0 8px #94a3b8; }
+    .dot-si { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+
+    footer {
+      pointer-events: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .controls-hint {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="space-canvas"></canvas>
+
+  <div class="ui-container">
+    <header>
+      <div class="header-top">
+        <span class="badge">Capítulo 01</span>
+        <button class="toggle-ui-btn" id="btn-toggle-ui">
+          <span id="ui-icon">👁️</span> <span id="ui-btn-text">Ocultar Texto</span>
+        </button>
+      </div>
+
+      <div class="collapsible-text" id="collapsible-header">
+        <h1>A Nebulosa Solar</h1>
+      </div>
+    </header>
+
+    <div class="collapsible-text" id="collapsible-body">
+      <div class="card">
+        <h2>O Início de Tudo</h2>
+        <p>Tudo começou com uma enorme nuvem interestelar dispersa pelo espaço: a <strong>Nebulosa Solar</strong>. Composta por gases como <strong>Hidrogênio (H)</strong> e <strong>Hélio (He)</strong>, combinados com poeira cósmica de outros metais pesados.</p>
+        
+        <h2>Colapso Gravitacional</h2>
+        <p>Sob a ação da gravidade, a matéria dispersa começou lentamente a se concentrar em direção ao centro, tornando a nuvem cada vez mais densa, aquecida e em rotação.</p>
+
+        <div class="legend">
+          <div class="legend-item"><span class="dot dot-h"></span> H (Hidrogênio)</div>
+          <div class="legend-item"><span class="dot dot-he"></span> He (Hélio)</div>
+          <div class="legend-item"><span class="dot dot-c"></span> Metais Pesados</div>
+
+        </div>
+      </div>
+    </div>
+
+    <footer class="collapsible-text" id="collapsible-footer">
+      <span class="controls-hint">Passe o mouse ou toque para interagir com a gravidade da nuvem</span>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('space-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Controle de Ocultar Texto
+    const btnToggleUI = document.getElementById('btn-toggle-ui');
+    const uiIcon = document.getElementById('ui-icon');
+    const uiBtnText = document.getElementById('ui-btn-text');
+    const collapsibleHeader = document.getElementById('collapsible-header');
+    const collapsibleBody = document.getElementById('collapsible-body');
+    const collapsibleFooter = document.getElementById('collapsible-footer');
+
+    let isCollapsed = false;
+    btnToggleUI.addEventListener('click', () => {
+      isCollapsed = !isCollapsed;
+      collapsibleHeader.classList.toggle('collapsed', isCollapsed);
+      collapsibleBody.classList.toggle('collapsed', isCollapsed);
+      collapsibleFooter.classList.toggle('collapsed', isCollapsed);
+      uiIcon.textContent = isCollapsed ? '👁️‍🗨️' : '👁️';
+      uiBtnText.textContent = isCollapsed ? 'Exibir Texto' : 'Ocultar Texto';
+    });
+
+    const mouse = { x: width / 2, y: height / 2, active: false };
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+    });
+
+    const ELEMENTS = [
+      { symbol: 'H', name: 'Hidrogênio', color: '#00e5ff', size: 14, type: 'gas' },
+      { symbol: 'He', name: 'Hélio', color: '#e879f9', size: 12, type: 'gas' },
+      { symbol: 'C', name: 'Carbono', color: '#cbd5e1', size: 8, type: 'dust' },
+      { symbol: 'Si', name: 'Silício', color: '#f59e0b', size: 10, type: 'dust' }
+    ];
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        
+        const rand = Math.random();
+        if (rand < 0.5) this.element = ELEMENTS[0];
+        else if (rand < 0.8) this.element = ELEMENTS[1];
+        else if (rand < 0.9) this.element = ELEMENTS[2];
+        else this.element = ELEMENTS[3];
+
+        this.vx = (Math.random() - 0.5) * 0.5;
+        this.vy = (Math.random() - 0.5) * 0.5;
+        this.alpha = Math.random() * 0.6 + 0.4;
+        this.pulse = Math.random() * Math.PI;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.pulse += 0.02;
+
+        if (mouse.active) {
+          const dx = mouse.x - this.x;
+          const dy = mouse.y - this.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 300) {
+            const force = (300 - dist) / 300 * 0.02;
+            this.vx += (dx / dist) * force;
+            this.vy += (dy / dist) * force;
+          }
+        }
+
+        this.vx *= 0.99;
+        this.vy *= 0.99;
+
+        if (this.x < 0) this.x = width;
+        if (this.x > width) this.x = 0;
+        if (this.y < 0) this.y = height;
+        if (this.y > height) this.y = 0;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha + Math.sin(this.pulse) * 0.2;
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.element.size / 2, 0, Math.PI * 2);
+        ctx.fillStyle = this.element.color;
+        ctx.shadowColor = this.element.color;
+        ctx.shadowBlur = this.element.type === 'gas' ? 12 : 4;
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.element.symbol, this.x, this.y);
+
+        ctx.restore();
+      }
+    }
+
+    class GasCloud {
+      constructor(color, x, y, radius) {
+        this.color = color;
+        this.x = x;
+        this.y = y;
+        this.radius = radius;
+        this.angle = Math.random() * Math.PI * 2;
+        this.speed = (Math.random() - 0.5) * 0.002;
+      }
+
+      update() {
+        this.angle += this.speed;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        
+        const cx = this.x + Math.cos(this.angle) * 50;
+        const cy = this.y + Math.sin(this.angle) * 50;
+
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, this.radius);
+        grad.addColorStop(0, this.color);
+        grad.addColorStop(1, 'transparent');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    const particles = Array.from({ length: 110 }, () => new Particle());
+    const clouds = [
+      new GasCloud('rgba(0, 229, 255, 0.12)', width * 0.3, height * 0.4, 450),
+      new GasCloud('rgba(232, 121, 249, 0.10)', width * 0.7, height * 0.5, 500),
+      new GasCloud('rgba(245, 158, 11, 0.08)', width * 0.5, height * 0.7, 400)
+    ];
+
+    function animate() {
+      ctx.fillStyle = '#020205';
+      ctx.fillRect(0, 0, width, height);
+
+      clouds.forEach(cloud => {
+        cloud.update();
+        cloud.draw();
+      });
+
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
