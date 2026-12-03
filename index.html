@@ -182,13 +182,104 @@
       pointer-events: auto;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
       width: 100%;
     }
 
     .controls-hint {
       font-size: 0.85rem;
       color: #64748b;
+    }
+
+    /* Créditos tecnológicos e institucionais */
+    .credits-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .tech-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(10, 15, 28, 0.75);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      backdrop-filter: blur(12px);
+      padding: 0.45rem 0.9rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .dev-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: #00e5ff;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      transition: all 0.25s ease;
+    }
+
+    .dev-link .code-tag {
+      color: #e879f9;
+      font-weight: 900;
+    }
+
+    .dev-link:hover {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+      transform: translateY(-1px);
+    }
+
+    .ownership-box {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: rgba(10, 15, 28, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      padding: 0.35rem 0.8rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .ownership-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #64748b;
+    }
+
+    .inst-logos {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .inst-logo {
+      height: 30px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 6px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .inst-logo.round-logo {
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .inst-logo:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
     }
 
     @keyframes fadeInDown {
@@ -239,6 +330,23 @@
 
     <footer class="collapsible-text" id="collapsible-footer">
       <span class="controls-hint">Passe o mouse ou toque para interagir com a gravidade da nuvem</span>
+
+      <div class="credits-wrapper">
+        <div class="tech-badge">
+          <span>Desenvolvido por</span>
+          <a href="https://www.instagram.com/tatiladurao/" target="_blank" rel="noopener noreferrer" class="dev-link">
+            <span class="code-tag">&lt;/&gt;</span> @tatiladurao
+          </a>
+        </div>
+
+        <div class="ownership-box">
+          <span class="ownership-label">Propriedade de</span>
+          <div class="inst-logos">
+            <img src="logo-open-unesp.jpg" alt="UNESP" class="inst-logo">
+            <img src="logo observatorio.png" alt="Observatório de Astronomia" class="inst-logo round-logo">
+          </div>
+        </div>
+      </div>
     </footer>
   </div>
 
